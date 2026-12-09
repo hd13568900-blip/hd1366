@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소비자행동 기말 퀴즈</title>
+<meta name="claude:search" content="소비자행동 기말고사 대비 객관식 퀴즈. 보기를 누르면 즉시 정답 여부와 해설이 나오고, 점수와 틀린 문제 다시 풀기를 제공한다. 시험지처럼 차분한 흰 바탕에 한 문제씩 넘기는 카드 형식이다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 시험 직전 조교가 옆에서 채점해 주는 느낌, 차분하고 빠르게
+   IDEA: 채점된 시험지 한 장 — 문제, 보기, 빨간펜 해설
+   PICTURE: 문제 카드 자체가 주인공, 상단 진행 막대
+   COLOUR and TYPE: 흰 종이, 먹색 글자, 짙은 청록(정답), 빨간펜(오답) / Noto Sans KR
+   LAYOUT: 한 열 카드, 위에 진행·점수, 아래 다음 버튼 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111416);--ink:light-dark(#15191c,#e9edef);--mute:light-dark(#5d676e,#9aa6ad);--line:light-dark(#dfe4e7,#2a3136);--card:light-dark(#f6f8f9,#1a1f22);--ok:light-dark(#0b6e63,#4cc2b3);--okbg:light-dark(#e3f3f0,#123430);--no:light-dark(#c0392b,#ff7a6b);--nobg:light-dark(#fbe9e6,#3a1a16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 60px}
+h1{font-size:clamp(26px,5vw,34px);line-height:1.15;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 20px;font-size:15px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--mute);margin-bottom:8px;flex-wrap:wrap}
+.top b{color:var(--ink)}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:22px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}
+.tag{display:inline-block;font-size:13px;color:var(--ok);font-weight:700;margin-bottom:8px}
+.q{font-size:clamp(18px,2.6vw,21px);font-weight:700;line-height:1.45;margin:0 0 18px;white-space:pre-line}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ok)}
+.opt:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.opt .n{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:700}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.no{border-color:var(--no);background:var(--nobg)}.opt.no .n{background:var(--no);border-color:var(--no);color:#fff}
+.fb{margin-top:16px;border-radius:10px;padding:14px 16px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--nobg)}
+.fb strong{display:block;font-size:17px;margin-bottom:4px}
+.fb.ok strong{color:var(--ok)}.fb.no strong{color:var(--no)}
+.nav{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;border-radius:10px;padding:12px 20px;min-height:48px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.btn[hidden]{display:none}
+.end{text-align:center}
+.big{font-size:clamp(44px,10vw,64px);font-weight:700;line-height:1;color:var(--ok);margin:10px 0}
+.wrong{text-align:left;margin-top:18px;font-size:15px}
+.wrong li{margin-bottom:10px}
+.wrong span{color:var(--mute)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{font:inherit;font-size:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>소비자행동 기말 퀴즈</h1>
+  <p class="sub">보기를 누르면 바로 채점돼요. 틀리면 이유가 나와요.</p>
+  <div class="chips" id="chips"></div>
+  <div class="top"><span id="pos"></span><span>점수 <b id="sc">0</b></span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="main"></div>
+</div>
+<script>
+{
+const Q=[
+["6장","소비자조사와 마케팅조사의 관계로 옳은 것은?",["소비자조사가 마케팅조사의 상위 개념이다","소비자조사는 마케팅조사의 하위(Subset) 개념이다","둘은 완전히 같은 개념이다","둘은 서로 관련이 없다"],1,"마케팅조사가 포괄적인 상위(Umbrella) 개념이고, 소비자조사는 그 안의 가장 핵심적·기초적인 하위(Subset) 개념이에요."],
+["6장","다음 중 소비자조사 방법이 아닌 것은?",["1:1 심층면접(IDI)","포커스 그룹 인터뷰(FGI)","에스노그라피","시장점유율 분석"],3,"시장점유율 분석은 시장·비즈니스 전체를 보는 마케팅조사 방법이에요. 소비자조사는 IDI, FGI, 에스노그라피, 소비자 다이어리처럼 '사람'을 깊게 봐요."],
+["6장","온라인 FGI가 전통적 FGI보다 높은 것은?",["그룹 역동성","응답자의 개방성","참여자 통제의 용이성","물적 자극물 사용의 용이성"],1,"얼굴을 안 보니 솔직하게 말해요 → 개방성↑. 대신 그룹 역동성은 낮고, 통제가 어렵고, 자극물 사용은 제한적이에요. \"솔직하지만 썰렁하다\"."],
+["6장","전통적 FGI의 참석 인원으로 옳은 것은?",["1명","4~6명","8~12명","20명 이상"],2,"전통 FGI는 8~12명, 온라인 FGI는 4~6명, IDI는 1:1이에요."],
+["6장","FGI의 한계점이 아닌 것은?",["일반화 가능성이 낮다","새로운 아이디어를 얻기 어렵다","주관적 해석에 따른 차이가 있다","비용이 높다"],1,"새로운 아이디어 창출은 FGI의 장점이에요. 한계는 일반화 어려움, 신뢰성 문제, 주관적 해석, 높은 비용이에요."],
+["6장","심층면접(IDI)의 특징으로 가장 옳은 것은?",["여러 명이 모여 토론한다","정해진 설문지 순서를 반드시 지킨다","응답에 따라 질문을 바꿀 수 있어 잠재적 욕구를 파악한다","통계적 일반화가 주목적이다"],2,"IDI는 1:1 대면이라 응답에 따라 질문을 바꿀 수 있고, 설문으로 밝히기 어려운 잠재적 욕구를 파악해요."],
+["감정","감정(emotion)에 대한 설명으로 옳은 것은? (기분과 비교)",["강도가 약하고 오래 간다","원인이 불명확하다","강도가 높고 짧으며 대상이 뚜렷하고 행동 지향적이다","인지 지향적이다"],2,"감정은 강하고 짧고 대상이 뚜렷하며 행동 지향이에요. 나머지 보기는 전부 '기분'의 특징이에요."],
+["감정","흡연자가 끔찍한 폐 사진 광고를 보고 \"저건 극단적인 경우야\" 하며 채널을 돌렸다. 해당하는 것은?",["조장효과 + 지각적 경계","저지효과 + 지각적 방어","조장효과 + 지각적 방어","저지효과 + 지각적 경계"],1,"지나친 공포 → 메시지를 외면·왜곡(지각적 방어) → 설득 실패(저지효과). 적당한 공포일 때만 행동을 이끄는 조장효과가 나와요."],
+["감정","공포소구가 행동 변화를 가장 잘 이끄는 공포 수준은?",["아주 약한 공포","적당한 공포","지나친 공포","공포 수준은 상관없다"],1,"너무 약하면 관심을 못 끌고, 너무 강하면 지각적 방어가 생겨요. 적당한 수준에서 조장효과가 나요(∩자)."],
+["정보처리","과자 용량을 100g→97g으로 줄였는데 소비자가 눈치채지 못했다. 이 전략의 근거는?",["증식효과이론","베버의 법칙 — 비용은 JND 이하로","지각적 범주화","게슈탈트 폐쇄성"],1,"좋은 건 티 나게(JND 이상), 나쁜 건 티 안 나게(JND 이하). 용량 축소는 '비용'이라 JND 이하로 바꿔요."],
+["정보처리","베버의 법칙의 핵심 내용은?",["자극이 약해도 반복되면 결국 감지된다","처음 자극이 클수록 알아채는 데 더 큰 변화가 필요하다","가장 왼쪽 숫자가 가격 지각을 좌우한다","가까운 요소를 한 묶음으로 본다"],1,"변화 감지에 필요한 최소 변화량은 초기 자극 강도에 비례해요(K=ΔI/I). ①은 증식효과, ③은 left-digit effect, ④는 근접성이에요."],
+["정보처리","1,000원 음료의 100원 할인은 쉽게 알아채지만, 18,500원 모자의 1,000원 할인은 잘 모른다. 이를 설명하는 것은?",["left-digit effect","베버의 법칙","Yerkes-Dodson 법칙","식역하 지각"],1,"처음 가격(자극)이 클수록 더 크게 깎아야 알아채요. 이게 베버의 법칙이에요."],
+["정보처리","Yerkes-Dodson 법칙에서 환기 수준이 너무 높으면?",["주의 범위가 넓어져 쓸데없는 정보에도 신경 쓴다","주의 범위가 좁아져 중요한 정보도 놓친다","정보처리 능력이 최고가 된다","아무 영향이 없다"],1,"너무 높으면 범위가 좁아져 중요한 것도 놓치고, 너무 낮으면 산만해져요. 적당할 때 최고(역U자)예요."],
+["정보처리","FedEx 로고의 E와 x 사이에 숨은 화살표가 보인다. 해당하는 게슈탈트 원리는?",["폐쇄성","형상과 배경","연속성","유사성"],1,"빈 공간(배경)이 화살표(형상)로 보이는 형상과 배경 원리예요."],
+["정보처리","윤곽선이 끊겨 있는데도 WWF 판다가 완전한 판다로 보인다. 해당 원리는?",["폐쇄성","연속성","근접성","형상과 배경"],0,"빈 곳을 채워 닫힌 형태로 보는 폐쇄성이에요. 연속성은 '흘러가듯 이어지는 선'(코카콜라)이에요."],
+["정보처리","코카콜라 로고의 흘러가는 필기체 글씨와 관련된 원리는?",["유사성","근접성","연속성","폐쇄성"],2,"끊겨도 자연스럽게 이어지는 방향으로 보는 연속성이에요."],
+["정보처리","\"비싼 와인이니까 맛도 좋겠지\"라는 해석 방식은?",["지각적 범주화","지각적 추론","지각적 경계","선택적 노출"],1,"가격이라는 단서(signal)로 안 보이는 품질을 추측하면 지각적 추론이에요. 범주화는 '아는 제품군에 넣기'예요."],
+["정보처리","자신의 욕구와 관련된 정보에 더 주의를 기울이는 것은?",["지각적 방어","지각적 경계","증식효과","우연적 노출"],1,"관련 정보에 더 주의 = 지각적 경계. 정보를 왜곡해 기존 신념을 지키는 건 지각적 방어예요."],
+["기억","단기기억에 대한 설명으로 틀린 것은?",["용량은 7±2","약 20초 지속","의미적으로 저장된다","시연(rehearsal)에 실패하면 잊는다"],2,"단기기억은 청각적, 장기기억이 의미적이에요."],
+["기억","광고 효과를 측정할 때 점수가 더 높게 나오는 방식과 이유는?",["회상 — 스스로 떠올리므로","재인 — 단서를 보여주므로","회상 — 단서를 보여주므로","재인 — 스스로 떠올리므로"],1,"재인은 광고를 보여주고 '본 적 있나요?' 묻는 방식이라 단서가 있어 점수가 더 높아요."],
+["기억","단기기억의 용량 한계를 넘도록 정보를 의미 있는 덩어리로 묶는 것은?",["시연","청킹","인출","재인"],1,"010-1234-5678처럼 묶어서 기억하는 게 청킹이에요."],
+["개성","프로이트 이론에서 원초아와 초자아 사이의 갈등을 조정하는 것은?",["원초아(id)","자아(ego)","초자아(superego)","무의식"],1,"자아가 갈등을 조정하고 균형을 잡아요. 원초아는 쾌락원리, 초자아는 사회적 도덕이에요."],
+["개성","스프라이트 \"샤워하실래요?\" 광고가 소구하는 것은?",["원초아","자아","초자아","고립형"],0,"쾌락원리를 자극하는 원초아 소구예요. 코카콜라의 공기정화 빌보드는 초자아 소구예요."],
+["개성","호나이의 사회심리이론이 프로이트의 정신분석이론과 다른 점은?",["생물적 본능을 더 강조한다","무의식적 동기를 더 강조한다","사회적 변수와 의식적 동기를 강조한다","개성은 변하지 않는다고 본다"],2,"호나이는 생물적 본능보다 사회적 변수, 무의식보다 의식적 동기를 중요하게 봐요."],
+["개성","호나이의 유형 중 '타인에게 대항해 우월하다고 인정받고 싶어 하는' 유형은?",["순응형","공격형","고립형","외향형"],1,"공격형 = moving against people. 순응형은 toward(사랑받고 싶음), 고립형은 away from(거리 유지)이에요."],
+["개성","Big Five(OCEAN)에 해당하지 않는 것은?",["개방성","성실성","자기효능감","신경증"],2,"OCEAN = 개방성·성실성·외향성·친화성·신경증. 슬라이드에는 'Eysenck'의 모델로 적혀 있어요."],
+["개성","Aaker의 브랜드 개성 5차원이 아닌 것은?",["성실함","유능함","평화로움","강인함"],2,"기본 5차원은 성실함·활기참·유능함·세련됨·강인함. 평화로움은 일본·스페인에서 추가된 차원이에요."],
+["개성","Club Med가 'play'와 'body&soul' 캠페인을 따로 만든 근거가 된 개성 변수는?",["독단성향","독특성 욕구","최적자극수준(OSL)","내부 지향성"],2,"자극을 좋아하는(OSL 높음) 고객은 play, 조용한 걸 좋아하는(OSL 낮음) 고객은 body&soul이에요."],
+["개성","독단성향이 높은 소비자에게 효과적인 광고는?",["제품 효익을 자세히 설명하는 광고","유명인·전문가의 권위적 소구 광고","사실적 차이를 비교하는 광고","사용 정보를 강조하는 광고"],1,"독단성향이 높으면 낯선 것에 방어적이라 권위에 기대요. 낮으면 사실·효익·사용 정보 광고가 효과적이에요."],
+["개성","타인 지향적 소비자에 대한 설명으로 옳은 것은?",["혁신적 소비자가 될 가능성이 크다","제품 속성·효익을 강조한 광고를 선호한다","사회적 수용·집단 상호작용을 보여주는 광고를 선호한다","내면의 기준으로 평가한다"],2,"타인 지향은 혁신 가능성이 적고 사회적 수용 광고를 선호해요. ①②④는 내부 지향의 특징이에요."],
+["개성","MBTI에 대한 설명으로 옳은 것은?",["Murray의 요구-압력이론에 근거한다","14개 욕구를 측정한다","4가지 양극 선호로 16가지 유형을 나눈다","5요인 모델이다"],2,"MBTI는 융의 심리유형론에 기초해 Briggs와 Myers가 개발했고 16가지 유형이에요. ①②는 EPPS예요."],
+["개성","마케팅에서 가장 많이 쓰는 특성이론으로, 14개 욕구를 측정하는 도구는?",["MBTI","EPPS","CAD test","Big Five"],1,"EPPS는 Murray의 요구-압력이론에 근거해 Edwards가 개발했고 14개 욕구를 측정해요. CAD는 호나이 이론 기반 35개 항목이에요."],
+["동기","매슬로우 욕구계층을 아래부터 순서대로 바르게 나열한 것은?",["생리 → 사회 → 안전 → 존경 → 자아실현","생리 → 안전 → 사회 → 존경 → 자아실현","안전 → 생리 → 사회 → 자아실현 → 존경","생리 → 안전 → 존경 → 사회 → 자아실현"],1,"생리 → 안전 → 사회 → 존경 → 자아실현. 아래가 채워져야 위 욕구가 생긴다는 게 전제예요."],
+["동기","맥클리랜드의 세 욕구 중 가장 중요하다고 본 것은?",["친화욕구","권력욕구","성취욕구","생리욕구"],2,"성취·친화·권력 중 성취욕구가 가장 중요해요. 친화욕구는 매슬로우의 사회적 욕구와 같아요."],
+["동기","두 냉장고가 모두 마음에 들어 결정을 못 하는 소비자. 마케터의 해법은?",["신용(할부) 제공","부정적 요소 제거","비교 정보 제공","공포소구"],2,"둘 다 좋은 접근-접근 갈등 → 비교 정보. 회피-회피는 신용 제공, 접근-회피는 부정 요소 제거예요."],
+["동기","사고 싶지만 칼로리가 걱정되는 소비자에게 '맥심 1/2'처럼 단점을 줄인 제품을 내놓았다. 어떤 갈등의 해법인가?",["접근-접근","회피-회피","접근-회피","동기-위생"],2,"좋은 점과 나쁜 점이 한 대상에 같이 있는 접근-회피 갈등이고, 해법은 부정적 요소 제거예요."],
+["동기","조절초점이론에서 예방초점의 특징이 아닌 것은?",["안전 추구","당위적 자아","위험 회피","이상적 자아"],3,"이상적 자아는 향상초점이에요. 예방초점 = 안전·당위적 자아·부정적 결과 회피."],
+["동기","\"피부 트러블 걱정 끝\"이라는 화장품 문구에 맞는 조절초점은?",["향상초점","예방초점","접근동기","성취동기"],1,"트러블이라는 부정적 결과를 피하는 데 초점이니 예방초점이에요. \"더 빛나는 나\"라면 향상초점이에요."],
+["동기","허츠버그 이론에서 급여는 어떤 요인이며 어떤 역할을 하는가?",["동기요인 — 만족을 높인다","위생요인 — 불만족은 줄이지만 만족을 주지는 못한다","동기요인 — 불만족만 줄인다","위생요인 — 만족을 크게 높인다"],1,"급여는 직무 외적인 위생요인이에요. 만족을 높이려면 직무 자체와 관련된 동기요인이 필요해요."],
+["동기","소비자가 인식하지 못하거나 드러내기 꺼리는 구매 동기는?",["현출동기","잠복동기","1차 동기","성취동기"],1,"잠복동기는 인식 못 하거나 숨기고 싶은 동기, 현출동기는 인식하고 설명할 수 있는 동기예요."],
+["동기","기대이론에 대한 설명으로 옳은 것은? (동인이론과 비교)",["결핍으로 인한 불쾌감을 없애려는 Push","무의식적으로 작동한다","기대되는 보상이 끌어당기는 Pull, 미래지향적","생리적 결핍만 설명한다"],2,"기대이론은 Pull(보상 기대, 인지적·미래지향), 동인이론은 Push(결핍, 불쾌감 해소)예요."]
+];
+const $=id=>document.getElementById(id);
+const cats=["전체","6장","감정","정보처리","기억","개성","동기"];
+let cat="전체",list=[],i=0,score=0,wrong=[],done=false;
+const sh=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function chips(){$("chips").innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join("")}
+function start(src){list=sh(src).map(q=>{const o=sh(q[2].map((t,k)=>({t,k})));return{c:q[0],q:q[1],o,a:o.findIndex(x=>x.k===q[3]),e:q[4],src:q}});i=0;score=0;wrong=[];render()}
+function head(){$("pos").textContent=list.length?`${Math.min(i+1,list.length)} / ${list.length}`:"";$("sc").textContent=score;$("bar").style.width=(list.length?i/list.length*100:0)+"%"}
+function render(){done=false;head();if(i>=list.length)return end();const q=list[i];
+$("main").innerHTML=`<div class="card"><span class="tag">${esc(q.c)}</span><p class="q">${esc(q.q)}</p><div class="opts">${q.o.map((x,k)=>`<button class="opt" data-k="${k}"><span class="n">${k+1}</span><span>${esc(x.t)}</span></button>`).join("")}</div><div class="fb" id="fb"></div></div><div class="nav"><button class="btn" id="next" hidden>${i+1<list.length?"다음 문제":"결과 보기"}</button></div>`}
+function pick(k){if(done)return;done=true;const q=list[i],ok=k===q.a;if(ok)score++;else wrong.push(q);
+document.querySelectorAll(".opt").forEach((b,n)=>{b.disabled=true;if(n===q.a)b.classList.add("ok");else if(n===k)b.classList.add("no")});
+const fb=$("fb");fb.className="fb show "+(ok?"ok":"no");fb.innerHTML=`<strong>${ok?"정답!":"오답 — 정답은 "+(q.a+1)+"번"}</strong>${esc(q.e)}`;
+$("sc").textContent=score;const n=$("next");n.hidden=false;n.focus()}
+function end(){$("bar").style.width="100%";$("pos").textContent="완료";const p=Math.round(score/list.length*100);
+$("main").innerHTML=`<div class="card end"><div>${list.length}문제 중</div><div class="big">${score}개</div><div>${p}% 정답</div>${wrong.length?`<ol class="wrong">${wrong.map(w=>`<li><b>${esc(w.q)}</b><br><span>정답: ${esc(w.o[w.a].t)}</span></li>`).join("")}</ol>`:"<p>전부 맞았어요!</p>"}</div><div class="nav">${wrong.length?'<button class="btn" id="retry">틀린 문제만 다시</button>':""}<button class="btn ghost" id="again">처음부터 다시</button></div>`}
+const pool=()=>cat==="전체"?Q:Q.filter(q=>q[0]===cat);
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+if(t.classList.contains("opt"))pick(+t.dataset.k);
+else if(t.id==="next"){i++;render();window.scrollTo({top:0})}
+else if(t.id==="retry")start(wrong.map(w=>w.src));
+else if(t.id==="again")start(pool());
+else if(t.dataset.c){cat=t.dataset.c;chips();start(pool())}});
+document.addEventListener("keydown",e=>{if(!done&&/^[1-4]$/.test(e.key)&&list[i])pick(+e.key-1);else if(done&&e.key==="Enter"&&$("next")&&!$("next").hidden){i++;render()}});
+chips();start(Q);
+}
+</script>
+</body>
+</html>
